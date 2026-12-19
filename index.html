@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kevin Maldonado · Desarrollo web</title>
+<meta name="description" content="Página animada de servicios de un desarrollador de software. Paleta con psicología del color (azul marino de confianza, arena cálida de familiaridad, coral de pasión y dorado de ambición) y un paisaje que cambia según la hora del visitante: amanecer, día, mediodía, atardecer y noche. La portada muestra negocios mexicanos que se turnan en estilo de arte popular mexicano, con contornos gruesos, flores pintadas y talavera (tienda de abarrotes con papel picado, fonda, taller mecánico, consultorio, templo, escuela y casa con tinaco). Para tiendas, iglesias, restaurantes, talleres, escuelas y familias: inventario, corte de caja, registros, citas, Excel convertido en sistema y páginas web desde 299 pesos. Explica por qué un sistema propio conviene más que una app de IA por suscripción: datos privados, sin pago por uso, funciona sin internet si se instala en el negocio.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+/* Psicología del color: azul marino = confianza y seguridad; arena cálida = familiaridad; coral = pasión; dorado = ambición */
+--navy:#0f2240;--bg:#0e2140;--ink:#f7f2ea;--mute:#bcc6d3;--dim:#93a1b6;--glass:rgba(150,180,220,.10);--edge:rgba(235,240,250,.2);
+--warm:#ff7a45;--gold:#f4b942;--sand:#e8c39e;--sky:#5d97cc;
+/* Escena (la ajusta el script según la hora) */
+--s0:#2f69ab;--s1:#5d97cc;--s2:#a9cde3;--s3:#2c4a66;--g:#ffe2a8;--ga:.35;--m1:#7193ad;--m2:#3f617e;--m3:#1a2d42;--fg:#eef5fa;--fo:1;--sh:.68;--li:.3;--st:0;--ob:#fff1cf;--hw:#34506b;--hr:#22354a;--ta:.04}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;transition:background-color 2s}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.06;margin:0}
+h2{font-size:clamp(34px,5.2vw,62px);margin-bottom:28px}
+h2 .d{color:var(--sand)}
+a{color:inherit}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--navy);text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s;text-align:center}
+.pill:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,122,69,.3)}
+.pill.warm{background:var(--warm);color:#10213b}
+.pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.pill:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:28px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warm);box-shadow:0 0 12px var(--warm);flex:none}
+
+/* pantalla de carga */
+#ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:end center;padding-bottom:12vh;transition:opacity .5s .1s,visibility .6s .1s}
+#ld .pc{background:var(--ink);color:var(--navy);border-radius:999px;padding:8px 22px;font-weight:600;min-width:84px;text-align:center}
+#ld .bar{position:absolute;bottom:calc(12vh + 19px);left:50%;width:min(320px,60vw);height:2px;transform:translateX(-50%);background:rgba(255,255,255,.15);z-index:-1}
+#ld .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--warm),var(--gold))}
+body.ok #ld{opacity:0;visibility:hidden}
+
+/* portada */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;padding:16px}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.scene stop{transition:stop-color 2s,stop-opacity 2s}
+.scene path,.scene rect,.scene circle,.scene g,.scene ellipse{transition:fill 2s,opacity 2s}
+.bz{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
+.bz.on{opacity:1;transform:none}
+.stage{display:none}
+.frame{position:absolute;inset:16px;z-index:1;pointer-events:none;width:calc(100% - 32px);height:calc(100% - 32px)}
+.frame rect{width:calc(100% - 2px);height:calc(100% - 2px);fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.5;stroke-dasharray:1000;stroke-dashoffset:1000}
+body.ok .frame rect{animation:draw 1.6s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hin{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:18px 26px 22px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.logo svg{width:28px;height:28px}
+.nl{display:flex;gap:26px;color:#e4e9f0;font-size:14px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.nl a{text-decoration:none}
+.nl a:hover{color:#fff}
+.nav .pill{min-height:38px;padding:0 18px;font-size:14px}
+.ht{text-align:center;margin-top:clamp(28px,6vh,70px)}
+.ht h1{font-size:clamp(40px,7vw,92px);text-shadow:0 2px 24px rgba(5,12,25,.45)}
+.ht h1 .d{color:#ffe2c4}
+.ht h1 span{display:inline-block;opacity:0;transform:translateY(40px);filter:blur(8px)}
+body.ok .ht h1 span{animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none;filter:none}}
+.ht h1 span:nth-of-type(2){animation-delay:.15s!important}.ht h1 span:nth-of-type(3){animation-delay:.3s!important}.ht h1 span:nth-of-type(4){animation-delay:.45s!important}
+.ht p{font-size:clamp(16px,1.6vw,19px);color:#eef2f7;max-width:32em;margin:18px auto 0;opacity:0;text-shadow:0 1px 14px rgba(5,12,25,.55)}
+body.ok .ht p{animation:fade .8s 1.3s forwards}
+@keyframes fade{to{opacity:1}}
+.chips{position:relative;flex:1;min-height:200px}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:rgba(12,26,48,.5);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;font-weight:500;white-space:nowrap;opacity:0}
+body.ok .chip{animation:fade .6s forwards,flo 6s ease-in-out infinite}
+.chip:nth-child(1){left:20%;top:38%;animation-delay:1.6s,1.6s}
+.chip:nth-child(2){left:56%;top:12%;animation-delay:1.8s,2.6s}
+.chip:nth-child(3){left:66%;top:58%;animation-delay:2s,3.4s}
+@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:20px}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);background:conic-gradient(var(--warm),var(--gold) 72%,rgba(255,255,255,.12) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(12,24,44,.88)}
+.ring b{position:relative;display:block;font-size:20px;font-weight:600;color:#fff}
+.ring span{position:relative;line-height:1.2}
+.sp{display:flex;justify-content:center}
+.tod{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(12,26,48,.5);border:1px solid var(--edge);font-size:13px;color:#e4e9f0}
+.stat{text-align:right;text-shadow:0 1px 12px rgba(5,12,25,.5)}
+.stat b{display:block;font-size:clamp(40px,5vw,64px);font-weight:300;line-height:1}
+.stat small{color:#e4e9f0}
+.bar2{margin:16px auto 0;display:flex;align-items:center;gap:6px;padding:8px;border-radius:999px;background:rgba(247,242,234,.95);color:var(--navy);width:min(940px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35);opacity:0;transform:translateY(20px)}
+body.ok .bar2{animation:up .8s 2.2s forwards}
+.f{flex:1;display:flex;flex-direction:column;padding:4px 16px;border-right:1px solid #ddd3c5}
+.f:last-of-type{border-right:0}
+.f label,.f .l{font-size:12px;color:#55647a;font-weight:500}
+.f select{border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230f2240' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 2px center;padding:2px 22px 2px 0;font:inherit;font-weight:600;color:var(--navy);cursor:pointer;appearance:none;-webkit-appearance:none}
+.f .v{font-weight:600}
+.bar2 .pill{background:var(--warm);color:#10213b;flex:none}
+
+/* vista previa del ejemplo */
+.pv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,12,25,.62);padding:12px}
+.pv[hidden]{display:none}
+.pvb{position:relative;width:min(420px,100%);max-height:calc(100svh - 24px);overflow:auto;background:#f7f2ea;color:var(--navy);border-radius:26px;padding:22px 20px 20px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pvin .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pvin{from{transform:translateY(30px);opacity:0}}
+.pvx{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:#e9e1d4;font:600 22px/1 Manrope,sans-serif;color:var(--navy);cursor:pointer}
+.pvk{display:block;font-size:12px;font-weight:700;color:#b24a20;letter-spacing:.06em;text-transform:uppercase}
+.pvb h3{margin:4px 44px 14px 0;font-size:20px;line-height:1.25}
+.pvs{background:#0f2240;color:#f7f2ea;border-radius:20px;padding:16px 16px 14px;font-size:14px}
+.pvs .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.pvs .hd small{color:#9fb0c6;font-size:12px}
+.pvs .bg{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0 10px}
+.pvs .bg span{color:#c9d3df}.pvs .bg b{font-size:30px;font-weight:300;color:var(--gold)}
+.pvs .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);animation:pvr .45s both}
+.pvs .r b{font-weight:600;text-align:right}
+.pvs .r.wn b{color:var(--warm)}.pvs .r.ok b{color:#7fd6a4}
+.pvs .r .c{flex:1;min-width:0}
+.pvs .br{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.pvs .br i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--warm),var(--gold));transform-origin:left;animation:pvg .9s .35s both}
+.pvs .sr{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:#9fb0c6;margin-bottom:6px}
+.pvs .bt{display:flex;gap:8px;margin-top:12px}
+.pvs .bt span{flex:1;text-align:center;padding:10px;border-radius:12px;background:var(--warm);color:#10213b;font-weight:700;animation:pvr .45s both}
+.pvs .bt span.g{background:rgba(255,255,255,.12);color:#f7f2ea}
+@keyframes pvr{from{opacity:0;transform:translateY(8px)}}
+@keyframes pvg{from{transform:scaleX(0)}}
+.pvn{font-size:12px;color:#55647a;margin:10px 2px 14px}
+.pvb .pill{width:100%}
+
+/* secciones */
+section{position:relative;padding:96px 0}
+.fog{background:radial-gradient(60% 50% at 80% 0%,rgba(93,151,204,.16),transparent 70%),radial-gradient(50% 50% at 10% 100%,rgba(232,195,158,.08),transparent 70%)}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.pains{display:flex;flex-wrap:wrap;gap:12px}
+.pains span{display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-size:17px}
+.biz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:20px}
+.card{padding:10px;border-radius:30px;display:flex;flex-direction:column}
+.art{height:180px;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(180deg,#3b6a9a 0%,#1d3557 60%,#0f1f38 100%)}
+.art::after{content:"";position:absolute;inset:auto -10% -30% -10%;height:70%;background:radial-gradient(50% 60% at 50% 40%,rgba(255,122,69,.42),transparent 70%)}
+.art svg{position:absolute;left:50%;top:52%;width:92px;height:92px;transform:translate(-50%,-50%);color:var(--gold);filter:drop-shadow(0 0 14px rgba(244,185,66,.6));z-index:1}
+.art .mist{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);width:60%;animation:mist 9s linear infinite}
+@keyframes mist{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.cb{padding:18px 14px 10px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cb h3{font-size:24px}
+.cb ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--mute)}
+.cb li b{color:var(--ink);font-weight:600}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
+.cr .p{font-size:28px;font-weight:300}
+.cr .p small{font-size:14px;color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nums div{padding:26px}
+.nums b{display:block;font-size:clamp(44px,5.6vw,72px);font-weight:300;line-height:1;color:var(--gold)}
+.nums span{color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.phone{justify-self:center;width:min(290px,78vw);aspect-ratio:9/18.6;border-radius:44px;padding:11px;background:#08111f;box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 1.5px #2b3f5c}
+.scr{height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#3b6a9a,#13263f 55%);display:flex;flex-direction:column;font-size:13px}
+.isl{width:90px;height:24px;border-radius:999px;background:#08111f;margin:10px auto 0}
+.st{padding:14px 18px 6px}
+.st small{color:#d6e2ee}
+.st b{display:block;font-size:26px;font-weight:300;line-height:1.1;margin-top:4px}
+.sb{padding:8px 12px;display:grid;gap:8px}
+.sbx{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+.sbx big{display:block;font-size:30px;font-weight:300}
+.row{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:9px 12px}
+.row.wn{background:rgba(255,122,69,.22);color:#ffd2bd}
+.sbtn{margin:auto 12px 16px;background:var(--gold);color:#10213b;text-align:center;border-radius:999px;padding:11px;font-weight:600}
+.lst{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.lst li{display:flex;gap:14px;align-items:center;padding:16px 20px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);font-size:17px}
+.lst li b{font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.steps div{padding:24px;font-size:18px}
+.steps b{display:block;font-size:56px;font-weight:300;color:var(--warm);line-height:1;margin-bottom:12px}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.pr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 22px;border-radius:22px}
+.pr.hot{border-color:rgba(244,185,66,.7);box-shadow:0 0 40px rgba(244,185,66,.12) inset}
+.pr b{font-weight:500}
+.pr span{font-size:24px;font-weight:300;white-space:nowrap;text-align:right}
+.pr small{display:block;font-size:12px;color:var(--mute);white-space:normal;max-width:15em;margin-left:auto}
+.fine{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.fine span{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--edge);color:var(--mute);font-size:14px}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.faq div{padding:22px 24px}
+.faq b{display:block;font-weight:600;margin-bottom:4px}
+.faq span{color:var(--mute)}
+.end{padding:56px clamp(24px,5vw,64px);display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(255,122,69,.18),rgba(93,151,204,.12))}
+.end p{color:var(--mute);margin:10px 0 0;max-width:34em}
+.end .btns{display:flex;flex-wrap:wrap;gap:12px}
+footer{padding:28px 0 40px;color:var(--dim);font-size:14px}
+footer p{margin:0 0 6px}
+@media(max-width:900px){.nl{display:none}.split{grid-template-columns:minmax(0,1fr)}.nums,.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.faq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .hero{padding:10px}.frame{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}.hin{padding:14px 16px 16px}
+ .chip:nth-child(1){left:4%;top:30%}.chip:nth-child(2){left:auto;right:4%;top:6%}.chip:nth-child(3){left:auto;right:6%;top:62%}
+ .hb{grid-template-columns:auto minmax(0,1fr)}.hb .sp{display:none}.ring{width:80px;height:80px}
+ .bar2{flex-direction:column;align-items:stretch;border-radius:26px;padding:10px}
+ .f{border-right:0;border-bottom:1px solid #ddd3c5;padding:8px 10px}
+ .bar2 .pill{margin-top:6px}
+ section{padding:72px 0}
+ .ht h1{font-size:36px}
+ .f select{width:100%;padding:8px 22px 8px 0}
+ .nums div{padding:18px}.nums b{font-size:40px}
+ .steps div{padding:18px;font-size:16px}.steps b{font-size:44px}
+ h2{margin-bottom:22px}
+ .glass,.chip,.tod{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .glass{background:rgba(26,46,78,.72)}.chip{background:rgba(12,26,48,.8)}
+ .fogA,.fogB,.fogC,.wnd,.glow{animation:none!important}
+ .art{height:150px}
+ .bz{transform:none;transition:opacity .9s ease}
+ .stage{display:block;position:relative;z-index:1;width:100%;max-width:440px;margin:2px auto 12px;overflow:visible}
+ .chips{flex:none;min-height:150px}
+ .scene .glow,.scene .gnd{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.ht h1 span,.ht p,.chip,.bar2{opacity:1!important;transform:none!important;filter:none!important}.frame rect{stroke-dashoffset:0}#ld{display:none}}
+</style>
+<noscript><style>#ld{display:none}.ht h1 span,.ht p,.chip,.bar2,.rv{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
+<script>
+/* Colores según la hora local del visitante: se mezclan poco a poco entre noche, amanecer, día, mediodía, atardecer y anochecer */
+(function(){
+var P={
+n:{s0:'#081329',s1:'#10224a',s2:'#1c3461',s3:'#0a1222',g:'#ff9a4a',ga:.22,m1:'#1c2f52',m2:'#13233f',m3:'#0a1424',fg:'#8ea3cc',fo:.55,sh:.35,li:1,st:1,ob:'#e6ecf7',hw:'#1a2a3d',hr:'#111b28',ta:.55,bg:'#0a1426'},
+a:{s0:'#23376a',s1:'#7a6394',s2:'#f2a07a',s3:'#2b2d48',g:'#ffb27a',ga:.6,m1:'#5a5b82',m2:'#383f63',m3:'#171d33',fg:'#f4cdbd',fo:1,sh:.45,li:.7,st:.15,ob:'#ffc58a',hw:'#2a3350',hr:'#1a2036',ta:.3,bg:'#0e1a33'},
+d:{s0:'#2f69ab',s1:'#5d97cc',s2:'#a9cde3',s3:'#2c4a66',g:'#ffe2a8',ga:.35,m1:'#7193ad',m2:'#3f617e',m3:'#1a2d42',fg:'#eef5fa',fo:1,sh:.68,li:.3,st:0,ob:'#fff1cf',hw:'#34506b',hr:'#22354a',ta:.04,bg:'#0e2140'},
+m:{s0:'#2563ad',s1:'#4f93d3',s2:'#bcdcee',s3:'#2d4c68',g:'#fff0c4',ga:.3,m1:'#7a9cb6',m2:'#43668a',m3:'#1b2f45',fg:'#f4f8fb',fo:1,sh:.72,li:.25,st:0,ob:'#fff8e4',hw:'#385570',hr:'#243a50',ta:0,bg:'#0f2343'},
+t:{s0:'#24386c',s1:'#a5527a',s2:'#ff9a55',s3:'#2a2034',g:'#ff8a3d',ga:.75,m1:'#6b4867',m2:'#3e2e4c',m3:'#1a1527',fg:'#ffc7a6',fo:.9,sh:.45,li:.9,st:.1,ob:'#ff9450',hw:'#2c2438',hr:'#1b1626',ta:.25,bg:'#111934'},
+o:{s0:'#101d44',s1:'#34386c',s2:'#84587a',s3:'#111327',g:'#ff9a4a',ga:.38,m1:'#2b3358',m2:'#1b2442',m3:'#0c1324',fg:'#a9a8d0',fo:.6,sh:.4,li:1,st:.6,ob:'#f1e6d6',hw:'#1c2338',hr:'#121827',ta:.45,bg:'#0b1630'}};
+var K=[[0,'n'],[5,'n'],[6.4,'a'],[8.6,'d'],[12.5,'m'],[16,'d'],[18.3,'t'],[19.7,'o'],[21,'n'],[24,'n']];
+function hx(c){return[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}
+function mix(a,b,t){if(typeof a=='number')return(a+(b-a)*t).toFixed(3);var x=hx(a),y=hx(b);return'rgb('+x.map(function(v,i){return Math.round(v+(y[i]-v)*t)}).join(',')+')'}
+function at(h){for(var i=0;i<K.length-1;i++){if(h>=K[i][0]&&h<=K[i+1][0]){var t=(h-K[i][0])/(K[i+1][0]-K[i][0]);t=t*t*(3-2*t);var A=P[K[i][1]],B=P[K[i+1][1]],o={};for(var k in A)o[k]=mix(A[k],B[k],t);return o}}return P.n}
+function name(h){return h<5?'noche':h<7.5?'amanecer':h<11.5?'mañana':h<14.5?'mediodía':h<17.5?'tarde':h<19.5?'atardecer':h<21?'anochecer':'noche'}
+function now(){var q=/[?&]hora=([\d.]+)/.exec(location.search);if(q)return Math.min(23.99,+q[1]);var d=new Date();return d.getHours()+d.getMinutes()/60}
+function apply(h){var o=at(h),r=document.documentElement.style;for(var k in o)r.setProperty('--'+k,o[k]);
+var orb=document.getElementById('orb');if(orb){var x,y,t;if(h>=6&&h<=19.2){t=(h-6)/13.2;y=700-Math.sin(Math.PI*t)*520}else{t=((h<6?h+24:h)-19.2)/10.8;y=700-Math.sin(Math.PI*t)*460}x=1250+300*t;orb.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')')}
+var l=document.getElementById('tod');if(l)l.textContent='Colores de '+name(h)+', cambian con la hora';
+var f=document.getElementById('todf');if(f)f.textContent='Los colores de esta página cambian según la hora del día. Ahora la estás viendo en su versión de '+name(h)+'.'}
+window.TH={apply:apply,now:now};apply(now());
+})();
+</script>
+</head><body>
+<div id="ld" aria-hidden="true"><div class="bar"><i></i></div><div class="pc">0%</div></div>
+<script>(function(){var ok=function(){document.body.classList.add('ok')};setTimeout(ok,3000);window.addEventListener('error',function(){setTimeout(ok,400)})})();</script>
+
+<header class="hero">
+<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración de negocios mexicanos que se turnan: tienda de abarrotes, fonda, taller, consultorio, templo, escuela y casa familiar">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s0)"/><stop offset=".45" style="stop-color:var(--s1)"/><stop offset=".72" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".72" r=".5"><stop offset="0" style="stop-color:var(--g)" stop-opacity=".75"/><stop offset="1" style="stop-color:var(--g)" stop-opacity="0"/></radialGradient>
+<radialGradient id="win" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc068" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+<linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd59a"/><stop offset="1" stop-color="#ff9a33"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07101e" style="stop-opacity:var(--sh)"/><stop offset=".45" stop-color="#07101e" style="stop-opacity:calc(var(--sh) * .5)"/><stop offset=".7" stop-color="#07101e" stop-opacity="0"/><stop offset="1" stop-color="#07101e" stop-opacity=".45"/></linearGradient>
+<filter id="bl" x="-50%" y="-150%" width="200%" height="400%"><feGaussianBlur stdDeviation="22"/></filter>
+<filter id="bl2" x="-50%" y="-150%" width="200%" height="400%"><feGaussianBlur stdDeviation="6"/></filter>
+<radialGradient id="halo"><stop offset="0" style="stop-color:var(--ob)" stop-opacity=".55"/><stop offset=".3" style="stop-color:var(--ob)" stop-opacity=".25"/><stop offset="1" style="stop-color:var(--ob)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<g id="stars" style="opacity:var(--st)" fill="#fff"></g>
+<g id="orb" transform="translate(1400 200)"><circle r="150" fill="url(#halo)"/><circle r="36" style="fill:var(--ob)"/></g>
+<ellipse cx="820" cy="690" rx="760" ry="260" fill="url(#sun)" style="opacity:var(--ga)"/>
+<path d="M0 600 L170 520 L300 560 L430 470 L560 540 L640 505 L760 560 L900 380 L960 440 L1010 455 L1060 420 L1120 330 L1180 420 L1300 500 L1420 470 L1600 540 L1600 1000 L0 1000Z" style="fill:var(--m1)" opacity=".8"/>
+<g class="fogA" style="opacity:var(--fo)"><rect x="-200" y="520" width="1100" height="90" rx="45" style="fill:var(--fg)" opacity=".22" filter="url(#bl)"/><rect x="900" y="470" width="900" height="80" rx="40" style="fill:var(--fg)" opacity=".18" filter="url(#bl)"/></g>
+<path d="M0 680 L210 610 L380 650 L520 590 L700 650 L860 600 L1040 655 L1220 585 L1400 640 L1600 600 L1600 1000 L0 1000Z" style="fill:var(--m2)"/>
+<g class="fogB" style="opacity:var(--fo)"><rect x="200" y="640" width="1300" height="70" rx="35" style="fill:var(--fg)" opacity=".2" filter="url(#bl)"/></g>
+<path d="M0 760 Q400 720 800 745 T1600 735 L1600 1000 L0 1000Z" style="fill:var(--m3)"/>
+<g transform="translate(640 560)">
+<ellipse cx="160" cy="150" rx="300" ry="120" fill="url(#win)" opacity=".55" class="glow" style="opacity:calc(var(--li) * .55)"/>
+<g id="bzs"></g>
+<ellipse class="gnd" cx="170" cy="215" rx="220" ry="14" fill="#ffb24f" filter="url(#bl2)" style="opacity:calc(var(--li) * .25)"/>
+</g>
+<g fill="#0f1a1f"><rect x="420" y="640" width="5" height="130"/><rect x="1180" y="650" width="5" height="120"/></g>
+<g fill="#ffcf8a" style="opacity:calc(.3 + var(--li) * .7)"><circle cx="422" cy="640" r="7"/><circle cx="1182" cy="650" r="7"/></g>
+<g class="fogC" style="opacity:var(--fo)"><rect x="-300" y="770" width="1200" height="90" rx="45" style="fill:var(--fg)" opacity=".16" filter="url(#bl)"/><rect x="900" y="800" width="1000" height="80" rx="40" style="fill:var(--fg)" opacity=".14" filter="url(#bl)"/></g>
+<rect width="1600" height="1000" fill="url(#shade)"/>
+</svg>
+<svg class="frame" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" rx="34" pathLength="1000"/></svg>
+<div class="hin">
+<nav class="nav">
+<a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="16" r="8" fill="#ff7a45"/><circle cx="21" cy="12" r="7" fill="#f4b942" opacity=".9"/><circle cx="20" cy="21" r="6" fill="#5d97cc" opacity=".85"/></svg>Kevin Maldonado</a>
+<div class="nl"><a href="#negocios">Soluciones</a><a href="#excel">Excel a sistema</a><a href="#ia">¿Por qué no IA?</a><a href="#precios">Precios</a><a href="#dudas">Preguntas</a></div>
+<a class="pill" href="https://wa.me/528241015038?text=Hola%2C%20Kevin.%20Quiero%20platicarte%20una%20idea%20para%20mi%20negocio.">WhatsApp</a>
+</nav>
+<div class="ht">
+<h1><span>Automatiza</span> <span>lo&nbsp;que</span><br><span class="d">hoy&nbsp;haces</span> <span>a&nbsp;mano</span></h1>
+<p>Sistemas de inventario, corte de caja, registros y citas para negocios, iglesias y familias.</p>
+</div>
+<div class="chips"><div class="chip"><i class="dot"></i>Inventario al día</div><div class="chip"><i class="dot"></i>Corte de caja automático</div><div class="chip"><i class="dot"></i>Citas en línea</div></div>
+<svg class="stage" viewBox="-24 -36 416 266" aria-hidden="true"><ellipse cx="172" cy="214" rx="206" ry="13" style="fill:var(--m3)" opacity=".9"/><ellipse cx="172" cy="214" rx="160" ry="8" fill="#ffb24f" style="opacity:calc(var(--li) * .18)"/><g id="bzm"></g></svg>
+<div class="hb">
+<div class="ring" aria-label="Entrega en 1 a 2 días"><span><b>1-2</b>días</span></div>
+<div class="sp"><span class="tod"><i class="dot"></i><span id="tod">Colores que cambian con la hora</span></span></div>
+<div class="stat"><b>$299</b><small>precio inicial por proyecto</small></div>
+</div>
+<form class="bar2" id="arma" onsubmit="return false">
+<div class="f"><label for="sN">Tu negocio</label><select id="sN"><option>Tienda o abarrotes</option><option>Iglesia</option><option>Restaurante</option><option>Taller o consultorio</option><option>Escuela o academia</option><option>Familia o evento</option><option>Otro</option></select></div>
+<div class="f"><label for="sQ">¿Qué necesitas?</label><select id="sQ"><option>Corte de caja automático</option><option>Control de inventario</option><option>Registro de personas</option><option>Agenda de citas en línea</option><option>Aparecer en Google</option><option>Convertir mi Excel en un sistema</option><option>Tengo otra idea</option></select></div>
+<div class="f"><span class="l">Entrega</span><span class="v">1 a 2 días</span></div>
+<a class="pill" id="go" href="https://wa.me/528241015038?text=Hola%2C%20Kevin.%20Quiero%20platicarte%20una%20idea%20para%20mi%20negocio.">Solicitar un ejemplo gratis</a>
+</form>
+</div>
+</header>
+
+<main>
+<section class="fog"><div class="w">
+<h2 class="rv">¿Te suena <span class="d">familiar?</span></h2>
+<div class="pains" id="pains"></div>
+</div></section>
+
+<section id="negocios"><div class="w">
+<h2 class="rv">Soluciones <span class="d">para tu giro</span></h2>
+<div class="biz" id="biz"></div>
+</div></section>
+
+<section class="fog"><div class="w">
+<div class="nums" id="nums"></div>
+</div></section>
+
+<section id="excel"><div class="w split">
+<div class="phone rv" aria-label="Ejemplo de corte de caja automático en un celular"><div class="scr">
+<div class="isl"></div>
+<div class="st"><small>Abarrotes La Esquina</small><b>Corte del día</b></div>
+<div class="sb">
+<div class="sbx"><small>Ventas de hoy</small><big>$4,860</big></div>
+<div class="row"><span>Efectivo</span><b>$3,120</b></div>
+<div class="row"><span>Tarjeta y transferencia</span><b>$1,740</b></div>
+<div class="row wn"><span>Por agotarse</span><b>Leche: quedan 4</b></div>
+<div class="row"><span>Fiados pendientes</span><b>$350</b></div>
+</div>
+<div class="sbtn">Corte listo</div>
+</div></div>
+<div>
+<h2 class="rv">Tu Excel, <span class="d">convertido en sistema</span></h2>
+<ul class="lst" id="ex"></ul>
+<p class="rv" style="color:var(--dim);font-size:13px;margin-top:16px">La pantalla del celular es un ejemplo ilustrativo con un negocio ficticio.</p>
+</div>
+</div></section>
+
+<section id="ia"><div class="w">
+<h2 class="rv">¿Y por qué no solo usar <span class="d">una app de inteligencia artificial?</span></h2>
+<p class="rv" style="color:var(--mute);font-size:18px;max-width:40em;margin:0 0 22px">Una app de IA te ayuda a escribir o a resolver dudas, pero no se queda a cargo de tu negocio. Con un <b style="color:var(--ink)">sistema propio</b>, obtienes esto:</p>
+<div class="faq">
+<div class="glass rv"><b>Tus datos son tuyos</b><span>Ventas, clientes y registros se quedan en <b style="display:inline;color:var(--gold)">tu sistema</b> y no los subes a una app de terceros.</span></div>
+<div class="glass rv"><b>Información privada</b><span>Solo entran las personas que <b style="display:inline;color:var(--gold)">tú autorices</b>.</span></div>
+<div class="glass rv"><b>Sin pago por uso ni suscripción</b><span>No hay cobro por consulta ni mensualidad de una app de IA. Pagas <b style="display:inline;color:var(--gold)">una sola vez</b>, y el sistema queda hecho.</span></div>
+<div class="glass rv"><b>Funciona sin internet</b><span>Si lo instalamos en la <b style="display:inline;color:var(--gold)">computadora o red de tu negocio</b>, sigue trabajando aunque se caiga el internet.</span></div>
+<div class="glass rv"><b>Siempre da el mismo resultado</b><span>Sigue <b style="display:inline;color:var(--gold)">tus reglas exactas</b>: el corte, el inventario y los recibos salen igual cada vez.</span></div>
+<div class="glass rv"><b>Listo para usar</b><span>No tienes que explicarle tu negocio cada vez ni copiar y pegar datos. <b style="display:inline;color:var(--gold)">Abres y trabajas.</b></span></div>
+</div>
+<p class="rv" style="color:var(--dim);font-size:13px;margin-top:16px">El trabajo sin internet aplica a sistemas instalados en tu negocio; las páginas web viven en la nube. El mantenimiento mensual es opcional.</p>
+</div></section>
+
+<section class="fog"><div class="w">
+<h2 class="rv">¿Tienes una idea? <span class="d">La hacemos realidad</span></h2>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<section id="precios"><div class="w">
+<h2 class="rv">Precios <span class="d">claros</span></h2>
+<div class="prices" id="pk"></div>
+<div class="fine rv"><span><i class="dot"></i>Extras: sección adicional, ronda de cambios o formulario, $99; agenda de citas, $149</span><span><i class="dot"></i>Pago: 50% al iniciar y 50% al aprobar el trabajo</span><span><i class="dot"></i>El dominio y el sistema quedan a tu nombre</span></div>
+</div></section>
+
+<section id="dudas" class="fog"><div class="w">
+<h2 class="rv">Preguntas <span class="d">frecuentes</span></h2>
+<div class="faq" id="faq"></div>
+</div></section>
+
+<section><div class="w">
+<div class="end glass rv">
+<div><h2 style="margin:0">Cuéntame qué <span class="d">te quita tiempo</span></h2><p>Soy Kevin Maldonado, desarrollador de software full stack y estudiante de Ingeniería en Tecnología de Software en la FIME, UANL.</p><p><b style="color:var(--ink)">Escríbeme por WhatsApp.</b> Por seguridad, el primer contacto es solo por mensaje, sin llamadas. Ya que platicamos tu proyecto, agendamos una llamada si hace falta.</p></div>
+<div class="btns"><a class="pill warm" href="https://wa.me/528241015038?text=Hola%2C%20Kevin.%20Quiero%20platicarte%20una%20idea%20para%20mi%20negocio.">WhatsApp 824 101 5038</a><a class="pill ghost" href="https://www.linkedin.com/in/kevin-maldonado-alva-21b36a60/">LinkedIn</a></div>
+</div>
+</div></section>
+</main>
+<footer><div class="w"><p id="todf">Los colores de esta página cambian según la hora del día.</p><p>Kevin Maldonado · Precios de lanzamiento en pesos mexicanos (MXN). Contacto inicial solo por mensaje de WhatsApp.</p></div></footer>
+
+<div class="pv" id="pv" hidden><div class="pvb" role="dialog" aria-modal="true" aria-labelledby="pvt">
+<button class="pvx" id="pvx" type="button" aria-label="Cerrar">&times;</button>
+<span class="pvk">Vista previa de tu ejemplo</span>
+<h3 id="pvt"></h3>
+<div class="pvs" id="pvs"></div>
+<p class="pvn">Muestra ilustrativa con datos ficticios. Tu ejemplo real lleva el nombre y la información de tu negocio. El primer contacto es solo por mensaje de WhatsApp, sin llamadas.</p>
+<a class="pill warm" id="pvgo" href="https://wa.me/528241015038" target="_blank" rel="noopener">Pedir mi ejemplo por WhatsApp</a>
+</div></div>
+<script>{
+const $=id=>document.getElementById(id);
+const WA="https://wa.me/528241015038?text=";
+const ic={
+tienda:'<path d="M8 28h48l-4-12H12z M8 28v4a6 6 0 0 0 12 0v-4 M20 28v4a6 6 0 0 0 12 0v-4 M32 28v4a6 6 0 0 0 12 0v-4 M44 28v4a6 6 0 0 0 12 0v-4 M12 38v18h40V38 M26 56V44h12v12"/>',
+iglesia:'<path d="M32 6v12 M26 12h12 M18 30l14-12 14 12 M20 28v28h24V28 M28 56V44a4 4 0 0 1 8 0v12 M8 56h48 M10 56V38l10-6 M54 56V38l-10-6"/>',
+rest:'<path d="M10 34h44a22 22 0 0 1-44 0z M6 34h52 M24 22c0-4 4-4 4-8 M32 22c0-4 4-4 4-8 M40 22c0-4 4-4 4-8 M22 56h20"/>',
+taller:'<path d="M40 8a12 12 0 0 0-11 16L8 45a5 5 0 0 0 7 7l21-21a12 12 0 0 0 16-11l-7 4-6-2-2-6z"/>',
+escuela:'<path d="M4 24l28-12 28 12-28 12z M16 30v12c0 4 8 8 16 8s16-4 16-8V30 M56 26v16"/>',
+familia:'<path d="M10 26h44v30H10z M6 18h52v8H6z M32 18v38 M32 18c-6-10-18-8-14 0 M32 18c6-10 18-8 14 0"/>'};
+const svg=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+$('pains').innerHTML=["La caja no cuadra al final del día","Te enteras tarde de que algo se acabó","No sabes cuántas personas asistieron a tu iglesia","Tu Excel solo lo entiendes tú","Respondes las mismas preguntas todo el día","Tu negocio no aparece en Google"].map(p=>`<span class="rv"><i class="dot"></i>${p}</span>`).join('');
+const biz=[
+["tienda","Tiendas y abarrotes",["<b>Inventario</b> que se actualiza con cada venta","<b>Corte de caja</b> automático al cerrar","Control de <b>fiados</b>"],"Tienda o abarrotes"],
+["iglesia","Iglesias",["<b>Registro</b> de miembros","<b>Ofrendas</b> con reporte mensual","<b>Asistencia</b> con código QR"],"Iglesia"],
+["rest","Restaurantes",["<b>Menú digital con QR</b> que actualizas en un minuto","<b>Pedidos</b> organizados en una sola lista","<b>Corte</b> del día"],"Restaurante"],
+["taller","Talleres y consultorios",["<b>Agenda de citas</b> en línea","<b>Historial</b> de cada cliente","<b>Recordatorios</b> de su próxima visita"],"Taller o consultorio"],
+["escuela","Escuelas y academias",["<b>Control de pagos</b> y adeudos","<b>Registro de asistencia</b>","<b>Avisos</b> para madres y padres de familia"],"Escuela o academia"],
+["familia","Familias",["<b>Invitación digital</b> con confirmación de asistencia","<b>Control de gastos</b> del hogar o de la tanda"],"Familia o evento"]];
+const QD={tienda:'Control de inventario',iglesia:'Registro de personas',rest:'Corte de caja automático',taller:'Agenda de citas en línea',escuela:'Corte de caja automático',familia:'Registro de personas'};
+$('biz').innerHTML=biz.map(b=>`<article class="card glass rv"><div class="art"><div class="mist"></div>${svg(b[0])}</div><div class="cb"><h3>${b[1]}</h3><ul>${b[2].map(x=>`<li>${x}</li>`).join('')}</ul><div class="cr"><span class="p"><small>Desde </small>$299</span><a class="pill" data-pv="${b[3]}" data-q="${QD[b[0]]}" href="${WA+encodeURIComponent('Hola, Kevin. Tengo un negocio de este tipo: '+b[3]+'. ¿Me puedes preparar un ejemplo?')}">Solicitar ejemplo</a></div></div></article>`).join('');
+const N=[[299,"$","","precio inicial por proyecto"],[2,"1-","","días de entrega"],[50,"","%","se paga al aprobar el trabajo"],[100,"","%","tuyo y a tu nombre"]];
+$('nums').innerHTML=N.map(n=>`<div class="glass rv"><b data-n="${n[0]}" data-a="${n[1]}" data-z="${n[2]}">${n[1]}${n[0]}${n[2]}</b><span>${n[3]}</span></div>`).join('');
+$('ex').innerHTML=[["Sin riesgo de perder información","varias personas pueden usarlo al mismo tiempo y se respalda automáticamente."],["Funciona sin internet","se instala en la red local de tu negocio."],["O en la nube","consúltalo desde el celular y en varias sucursales."],["Tareas automáticas","reportes, recibos y avisos que se generan solos."]].map(e=>`<li class="rv"><i class="dot"></i><span><b>${e[0]}:</b> ${e[1]}</span></li>`).join('');
+$('steps').innerHTML=["Me cuentas cómo trabajas hoy.","Te muestro un ejemplo.","Lo ajustamos a tu medida.","Lo usas desde el primer día."].map((s,i)=>`<div class="glass rv"><b>0${i+1}</b>${s}</div>`).join('');
+const P=[["Página web para tu negocio","$299","",1],["Perfil en Google Maps","$299"],["Página web para tu iglesia","$299"],["Invitación digital","$299"],["Automatización de una tarea","$299"],["Página web y Google Maps","$499"],["Tu Excel convertido en sistema","desde $299"],["Sistema a la medida","desde $299"],["Página con dominio propio (.com o .mx)","$299","más el dominio: de $220 a $310 al año"],["Mantenimiento mensual","$199","al mes: revisión, respaldos y cambios menores"]];
+$('pk').innerHTML=P.map(o=>`<div class="pr glass rv${o[3]?' hot':''}"><b>${o[0]}</b><span>${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</span></div>`).join('');
+$('faq').innerHTML=[["¿Necesito saber de computadoras?","No. Te lo entrego listo y te enseño a usarlo en una llamada."],["¿Qué pasa si se va el internet?","Si lo necesitas, el sistema puede funcionar sin internet dentro de tu negocio."],["¿Mi información está segura?","Sí. Tu información es tuya y se respalda periódicamente."],["¿Puedo llamarte?","Por seguridad, el primer contacto es solo por mensaje de WhatsApp. Ya que platicamos tu proyecto, agendamos una llamada si hace falta."],["¿Por qué el precio es tan accesible?","Trabajo con herramientas que me permiten entregar rápido, y pagas la segunda mitad cuando apruebas el trabajo."]].map(f=>`<div class="glass rv"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+
+/* negocios mexicanos que se turnan en la portada */
+/* negocios mexicanos en estilo arte popular: contornos gruesos, colores fuertes, talavera y flores */
+const SF='font-family="Georgia,serif" font-weight="700" text-anchor="middle"';
+const K='#2b1d2e',O=`stroke="${K}" stroke-width="3.5" stroke-linejoin="round"`,o2=`stroke="${K}" stroke-width="2"`;
+const LT=s=>`<g style="opacity:calc(.3 + var(--li) * .7)"><g class="wnd">${s}</g></g>`;
+const TN=d=>`<path d="${d}" fill="#0a1426" style="opacity:var(--ta)"/>`;
+const pp=(x1,x2,y)=>{const c=['#ff4f8b','#3fd17a','#ffd23f','#4aa8ff','#ff8a3d','#b66dff'];let s=`<path d="M${x1} ${y}Q${(x1+x2)/2} ${y+14} ${x2} ${y}" stroke="${K}" stroke-width="1.6" fill="none"/>`;const n=Math.floor((x2-x1)/18);for(let i=0;i<n;i++){const x=x1+9+i*18,t=(x-x1)/(x2-x1),q=y+28*t*(1-t);s+=`<path d="M${x-6} ${q}h12v12l-3-3-3 3-3-3-3 3z" fill="${c[i%6]}" stroke="${K}" stroke-width="1.2"/>`}return s};
+const arch=(x,y1,y2,r)=>`M${x} ${y2}V${y1+r}A${r} ${r} 0 0 1 ${x+2*r} ${y1+r}V${y2}Z`;
+const bars=(x1,x2,y1,y2,st,col)=>{let d='';for(let x=x1+st;x<x2;x+=st)d+=`M${x} ${y1}V${y2}`;return`<path d="${d}" stroke="${col}" stroke-width="2"/>`};
+const zig=(x,y,w,h,b,c1,c2)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b}" ${O}/>`;let i=0;for(let t=x+3;t+13<=x+w-2;t+=13)s+=`<path d="M${t} ${y+h-3}l6.5 -${h-7} 6.5 ${h-7}z" fill="${i++%2?c2:c1}"/>`;return s};
+const rib=(cx,y,w,h,f,txt,fs,tc)=>{const a=cx-w/2,b=cx+w/2,m=h/2;return`<path d="M${a} ${y}H${b}l-11 ${m} 11 ${m}H${a}l11 -${m}z" fill="${f}" ${O}/><text x="${cx}" y="${y+m+fs*.36}" ${SF} font-size="${fs}" fill="${tc}">${txt}</text>`};
+const tal=(x1,x2,y,h)=>{let s=`<rect x="${x1}" y="${y}" width="${x2-x1}" height="${h}" fill="#fff8ee" ${O}/>`;const c=y+h/2,r=h/2-3;for(let x=x1+10;x<x2-4;x+=16)s+=`<path d="M${x} ${c-r}l${r} ${r}-${r} ${r}-${r}-${r}z" fill="#1d5fa8"/><circle cx="${x+8}" cy="${c}" r="1.6" fill="#1d5fa8"/>`;return s};
+const fl=(cx,cy,r,c)=>{let s='';for(let i=0;i<5;i++){const a=i*1.2566-1.5708;s+=`<circle cx="${(cx+Math.cos(a)*r).toFixed(1)}" cy="${(cy+Math.sin(a)*r).toFixed(1)}" r="${(r*.72).toFixed(1)}" fill="${c}" stroke="${K}" stroke-width="1.6"/>`}return s+`<circle cx="${cx}" cy="${cy}" r="${(r*.55).toFixed(1)}" fill="#ffd23f" stroke="${K}" stroke-width="1.6"/>`};
+const lf=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="#2f9e6a" stroke="${K}" stroke-width="1.6" transform="rotate(${r} ${x} ${y})"/>`;
+const pot=(x,y)=>`<path d="M${x-10} ${y}l-3-18h26l-3 18z" fill="#b5552b" ${o2}/><path d="M${x-4} ${y-18}q-8-22 2-30q8 14 2 30zM${x+3} ${y-18}q8-26 18-22q-4 16-14 22z" fill="#3fae6a" ${o2}/>`;
+const dia=(x,y,s)=>`<path d="M${x} ${y-s}l${s} ${s}-${s} ${s}-${s}-${s}z" fill="#1d5fa8" ${o2}/>`;
+let prod='';const pcol=['#e8324e','#ffd23f','#2f9e6a','#1d5fa8','#ff8a3d','#fff8ee'];let ci=0;for(const y of [138,162])for(const [a,b] of [[68,160],[180,272]])for(let x=a;x<b;x+=12)prod+=`<rect x="${x}" y="${y}" width="9" height="12" fill="${pcol[(ci++)%6]}" stroke="${K}" stroke-width="1"/>`;
+let awn='';for(let i=0;i<15;i++){const x=20+i*20,f=i%2?'#fff8ee':'#2f9e6a';awn+=`<path d="M${x} 100h20v14q-10 12-20 0z" fill="${f}" ${o2}/>`}
+let teja='';for(const y of [40,54])for(let x=26;x<318;x+=16)teja+=`M${x} ${y}q8 8 16 0`;
+let roll='';for(let y=113;y<150;y+=7)roll+=`M40 ${y}h190`;
+const BZ=[
+/* 0 tienda de abarrotes */
+`${pp(0,340,4)}${zig(10,20,320,26,'#f6c445','#1f8fb0','#e8487a')}<rect x="18" y="46" width="304" height="164" fill="#e8487a" ${O}/>
+${rib(170,54,286,36,'#fff4dc','ABARROTES LA ESQUINA',15,K)}${awn}
+<rect x="50" y="120" width="240" height="90" fill="#fff8ee" ${O}/>${dia(50,120,7)}${dia(290,120,7)}<rect x="60" y="128" width="220" height="82" fill="#1b2a3a" ${o2}/>${TN('M10 20H330V210H10Z')}
+${LT('<rect x="60" y="128" width="220" height="82" fill="url(#wl)"/>')}
+${prod}<path d="M66 151h96M66 175h96M178 151h96M178 175h96" stroke="#5b3a22" stroke-width="3"/><rect x="138" y="186" width="64" height="24" fill="#1f9bb0" ${o2}/>
+${fl(34,140,5,'#ffd23f')}${lf(34,160,80)}${fl(34,182,5,'#1d5fa8')}${fl(306,140,5,'#fff8ee')}${lf(306,160,-80)}${fl(306,182,5,'#ff8a3d')}
+<rect x="290" y="194" width="34" height="16" fill="#9a6a3c" ${o2}/><circle cx="298" cy="190" r="5" fill="#ff8a2b" stroke="${K}" stroke-width="1.4"/><circle cx="308" cy="189" r="5" fill="#ffd23f" stroke="${K}" stroke-width="1.4"/><circle cx="317" cy="191" r="5" fill="#3fae6a" stroke="${K}" stroke-width="1.4"/>`,
+/* 1 fonda */
+`${pp(10,330,12)}<path d="M0 68L30 30H310L340 68Z" fill="#c8432b" ${O}/><path d="${teja}" fill="none" stroke="${K}" stroke-width="2"/>
+<rect x="14" y="68" width="312" height="142" fill="#f39a2e" ${O}/>
+${rib(170,76,180,32,'#fff4dc','LA FONDA',20,K)}<text x="170" y="126" ${SF} font-size="11" letter-spacing="2" fill="${K}">COCINA ECONÓMICA</text>
+${tal(14,326,192,18)}
+<path d="${arch(40,134,186,32)}${arch(236,134,186,32)}" fill="#1b2a3a" ${O}/><path d="${arch(140,136,210,30)}" fill="#7a3b1e" ${O}/>${TN('M0 68L30 30H310L340 68ZM14 68H326V210H14Z')}
+${LT(`<path d="${arch(46,140,180,26)}${arch(242,140,180,26)}${arch(148,144,180,22)}" fill="url(#wl)"/>`)}
+<path d="M72 134V186M268 134V186M40 162h64M236 162h64" stroke="${K}" stroke-width="3"/>
+${fl(122,150,5,'#e8324e')}${lf(122,168,70)}${fl(218,150,5,'#1d5fa8')}${lf(218,168,-70)}${pot(328,210)}`,
+/* 2 taller mecanico */
+`${zig(6,38,328,20,'#f6c445','#1d5fa8','#e8324e')}<rect x="10" y="58" width="320" height="152" fill="#e9a23b" ${O}/>
+${rib(170,64,290,34,'#1d5fa8','TALLER MECÁNICO',18,'#fff4dc')}
+<rect x="40" y="106" width="190" height="104" fill="#1b2a3a" ${O}/><rect x="245" y="112" width="70" height="40" fill="#1b2a3a" ${O}/>${TN('M6 38H334V210H6Z')}
+${LT('<rect x="40" y="150" width="190" height="60" fill="url(#wl)"/><rect x="245" y="112" width="70" height="40" fill="url(#wl)"/>')}
+<rect x="40" y="106" width="190" height="44" fill="#9aa3ab" ${o2}/><path d="${roll}" stroke="#6f767d" stroke-width="2"/>
+<path d="M66 206v-16q4-14 30-16h52q22 2 34 16v16z" fill="#1f9bb0" ${O}/><circle cx="92" cy="206" r="9" fill="#1b1b1b" ${o2}/><circle cx="168" cy="206" r="9" fill="#1b1b1b" ${o2}/>
+${bars(245,315,112,152,10,K)}<text x="280" y="170" ${SF} font-size="10" fill="${K}">AFINACIÓN</text><text x="280" y="182" ${SF} font-size="10" fill="${K}">FRENOS</text>
+<rect x="250" y="186" width="34" height="11" rx="5" fill="#1c1c1c" ${o2}/><rect x="250" y="198" width="34" height="12" rx="5" fill="#1c1c1c" ${o2}/>${fl(304,196,5,'#e8324e')}${lf(318,200,-30)}${fl(22,90,4,'#fff8ee')}${fl(318,90,4,'#fff8ee')}`,
+/* 3 consultorio */
+`${zig(34,38,272,18,'#fff8ee','#2f9e6a','#1f8fb0')}<rect x="40" y="56" width="260" height="154" fill="#8fd3c0" ${O}/>
+${rib(186,62,200,32,'#fff4dc','CONSULTORIO',17,'#1f6f5a')}<circle cx="72" cy="78" r="15" fill="#fff8ee" ${O}/><path d="M68 68h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#2f9e6a"/>
+<text x="170" y="110" ${SF} font-size="10" letter-spacing="2" fill="${K}">MEDICINA GENERAL</text>
+<rect x="56" y="114" width="78" height="58" fill="#fff8ee" ${O}/><rect x="206" y="114" width="78" height="58" fill="#fff8ee" ${O}/>
+<rect x="62" y="120" width="66" height="46" fill="#1b2a3a"/><rect x="212" y="120" width="66" height="46" fill="#1b2a3a"/><rect x="148" y="122" width="44" height="88" fill="#1f9bb0" ${O}/>${TN('M34 38H306V210H34Z')}
+${LT('<rect x="62" y="120" width="66" height="46" fill="url(#wl)"/><rect x="212" y="120" width="66" height="46" fill="url(#wl)"/><rect x="154" y="128" width="32" height="30" fill="url(#wl)"/>')}
+<path d="M95 120v46M62 143h66M245 120v46M212 143h66" stroke="#fff8ee" stroke-width="3"/>${dia(56,114,6)}${dia(134,114,6)}${dia(206,114,6)}${dia(284,114,6)}
+${pot(54,210)}${pot(290,210)}${fl(110,188,5,'#e8324e')}${fl(230,188,5,'#ffd23f')}`,
+/* 4 templo */
+`<rect x="22" y="30" width="58" height="180" fill="#f2c46b" ${O}/><rect x="260" y="30" width="58" height="180" fill="#f2c46b" ${O}/>
+${zig(16,22,70,14,'#e8324e','#ffd23f','#fff8ee')}${zig(254,22,70,14,'#e8324e','#ffd23f','#fff8ee')}
+<path d="M24 22a27 24 0 0 1 54 0zM262 22a27 24 0 0 1 54 0z" fill="#1d5fa8" ${O}/><circle cx="40" cy="14" r="2" fill="#fff"/><circle cx="51" cy="8" r="2" fill="#fff"/><circle cx="62" cy="14" r="2" fill="#fff"/><circle cx="278" cy="14" r="2" fill="#fff"/><circle cx="289" cy="8" r="2" fill="#fff"/><circle cx="300" cy="14" r="2" fill="#fff"/>
+<path d="M51 -2v-16M45 -11h12M289 -2v-16M283 -11h12" stroke="${K}" stroke-width="3.5"/>
+<path d="M80 210V70Q170 20 260 70V210Z" fill="#f6d27e" ${O}/><path d="M170 44v-22M162 31h16" stroke="${K}" stroke-width="3.5"/>
+<rect x="110" y="110" width="10" height="100" fill="#e9a23b" ${o2}/><rect x="220" y="110" width="10" height="100" fill="#e9a23b" ${o2}/>
+<path d="${arch(36,46,82,15)}${arch(274,46,82,15)}" fill="#1b2a3a" ${O}/><path d="${arch(140,130,210,30)}" fill="#7a3b1e" ${O}/><circle cx="170" cy="86" r="17" fill="#1b2a3a" ${O}/>
+${TN('M16 22H86V210H16ZM254 22H324V210H254ZM80 210V70Q170 20 260 70V210ZM24 22a27 24 0 0 1 54 0zM262 22a27 24 0 0 1 54 0z')}
+${LT(`<path d="${arch(146,136,180,24)}" fill="url(#wl)"/><circle cx="170" cy="86" r="14" fill="url(#wl)"/><path d="${arch(36,46,82,15)}${arch(274,46,82,15)}" fill="url(#wl)" opacity=".6"/>`)}
+<path d="M170 72v28M156 86h28M160 76l20 20M180 76l-20 20" stroke="${K}" stroke-width="2"/>
+<path d="M44 54h14l3 12H41z" fill="#b5852f" ${o2}/><path d="M282 54h14l3 12h-20z" fill="#b5852f" ${o2}/>
+${tal(22,80,182,16)}${tal(260,318,182,16)}${fl(96,100,5,'#e8324e')}${fl(244,100,5,'#e8324e')}`,
+/* 5 escuela */
+`${zig(0,48,340,16,'#e8324e','#ffd23f','#fff8ee')}<rect x="4" y="64" width="332" height="146" fill="#fff1d6" ${O}/><rect x="4" y="172" width="332" height="38" fill="#2f9e6a" ${O}/>
+${rib(162,70,260,30,'#e8324e','ESCUELA PRIMARIA',16,'#fff4dc')}
+<rect x="18" y="112" width="48" height="48" fill="#1b2a3a" ${O}/><rect x="76" y="112" width="48" height="48" fill="#1b2a3a" ${O}/><rect x="200" y="112" width="48" height="48" fill="#1b2a3a" ${O}/><rect x="258" y="112" width="48" height="48" fill="#1b2a3a" ${O}/><rect x="140" y="118" width="44" height="92" fill="#1f9bb0" ${O}/>${TN('M0 48H340V210H0Z')}
+${LT('<rect x="18" y="112" width="48" height="48" fill="url(#wl)"/><rect x="76" y="112" width="48" height="48" fill="url(#wl)"/><rect x="200" y="112" width="48" height="48" fill="url(#wl)"/><rect x="258" y="112" width="48" height="48" fill="url(#wl)"/><rect x="146" y="124" width="32" height="34" fill="url(#wl)"/>')}
+<path d="M42 112v48M18 136h48M100 112v48M76 136h48M224 112v48M200 136h48M282 112v48M258 136h48" stroke="#fff1d6" stroke-width="3"/>
+${fl(40,190,5,'#ffd23f')}${fl(110,192,5,'#fff8ee')}${fl(220,190,5,'#e8324e')}${fl(296,192,5,'#ffd23f')}
+<path d="M330 210V-14" stroke="${K}" stroke-width="3.5"/><path d="M332 -12h36v24h-36z" fill="#f5f5f0" ${o2}/><rect x="332" y="-12" width="12" height="24" fill="#1f7a4a"/><rect x="356" y="-12" width="12" height="24" fill="#c8303a"/><path d="M332 -12h36v24h-36z" fill="none" ${o2}/>`,
+/* 6 casa familiar */
+`<path d="M80 8V30M205 8V30" stroke="${K}" stroke-width="2.5"/><path d="M80 10Q142 20 205 10" stroke="${K}" stroke-width="1.4" fill="none"/><rect x="100" y="13" width="14" height="16" fill="#e8487a" ${o2}/><rect x="122" y="15" width="16" height="12" fill="#1d5fa8" ${o2}/><rect x="160" y="15" width="14" height="16" fill="#ffd23f" ${o2}/>
+<rect x="66" y="24" width="208" height="72" fill="#f6c445" ${O}/><rect x="36" y="94" width="268" height="116" fill="#1f9bb0" ${O}/>${zig(32,88,276,14,'#e8487a','#ffd23f','#fff8ee')}
+<rect x="214" y="-4" width="34" height="28" rx="6" fill="#1d1d1d" ${o2}/><ellipse cx="231" cy="-4" rx="17" ry="5" fill="#333" ${o2}/>
+<rect x="92" y="42" width="50" height="38" fill="#1b2a3a" ${O}/><rect x="198" y="42" width="50" height="38" fill="#1b2a3a" ${O}/><rect x="60" y="126" width="62" height="50" fill="#1b2a3a" ${O}/><rect x="218" y="126" width="62" height="50" fill="#1b2a3a" ${O}/><rect x="150" y="132" width="40" height="78" fill="#e8487a" ${O}/>
+${TN('M32 88H308V210H32ZM66 24H274V96H66ZM214 -9h34v33h-34z')}
+${LT('<rect x="92" y="42" width="50" height="38" fill="url(#wl)"/><rect x="198" y="42" width="50" height="38" fill="url(#wl)"/><rect x="60" y="126" width="62" height="50" fill="url(#wl)"/><rect x="218" y="126" width="62" height="50" fill="url(#wl)"/><rect x="160" y="142" width="20" height="16" fill="url(#wl)"/>')}
+${bars(92,142,42,80,8,K)}${bars(198,248,42,80,8,K)}${bars(60,122,126,176,9,K)}${bars(218,280,126,176,9,K)}
+${lf(146,126,-30)}${lf(194,126,30)}${fl(150,120,6,'#e8487a')}${fl(170,114,6,'#ff6fae')}${fl(190,120,6,'#e8487a')}
+${pot(48,210)}${pot(292,210)}`];
+$('bzs').innerHTML=BZ.map((b,i)=>`<g class="bz${i?'':' on'}">${b}</g>`).join('');
+const bzs=[...document.querySelectorAll('.bz')];let bzI=0,btm;
+const show=i=>{bzs[bzI].classList.remove('on');bzI=(i+bzs.length)%bzs.length;bzs[bzI].classList.add('on')};
+const runBz=()=>{clearInterval(btm);btm=setInterval(()=>{if(!document.hidden)show(bzI+1)},5000)};runBz();
+const BI={"Tienda o abarrotes":0,"Restaurante":1,"Taller o consultorio":2,"Iglesia":4,"Escuela o academia":5,"Familia o evento":6};
+const go=$('go'),sN=$('sN'),sQ=$('sQ');
+const upd=()=>{go.href=WA+encodeURIComponent(`Hola, Kevin. Mi negocio es: ${sN.value}. Me interesa: ${sQ.value}. ¿Me puedes preparar un ejemplo?`)};
+sQ.onchange=upd;sN.onchange=()=>{upd();if(sN.value in BI){show(BI[sN.value]);runBz()}};upd();
+
+/* en celular, los negocios van en su propio espacio para que el panel no los tape */
+try{
+const bzg=$('bzs'),bzHome=bzg.parentNode,mq=matchMedia('(max-width:760px)');
+const bzRef=bzHome.querySelector('.gnd');
+const place=()=>{if(mq.matches)$('bzm').appendChild(bzg);else bzHome.insertBefore(bzg,bzRef)};
+place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);
+}catch(e){}
+
+/* vista previa corta al pedir el ejemplo */
+try{
+const NM={"Tienda o abarrotes":"Abarrotes La Esquina","Iglesia":"Iglesia Nueva Esperanza","Restaurante":"Fonda Doña Lupe","Taller o consultorio":"Taller El Güero","Escuela o academia":"Academia del Valle","Familia o evento":"Familia García","Otro":"Tu negocio"};
+const R=(a,b,c,i)=>`<div class="r${c?' '+c:''}" style="animation-delay:${(i||0)*.12}s"><span>${a}</span><b>${b}</b></div>`;
+const BR=(a,b,p,i)=>`<div class="r${p<25?' wn':''}" style="animation-delay:${i*.12}s"><div class="c">${a}<div class="br"><i style="width:${p}%"></i></div></div><b>${b}</b></div>`;
+const BT=(a,b)=>`<div class="bt"><span style="animation-delay:.6s">${a}</span>${b?`<span class="g" style="animation-delay:.7s">${b}</span>`:''}</div>`;
+const BG=(a,b)=>`<div class="bg"><span>${a}</span><b>${b}</b></div>`;
+const CORTE={"Iglesia":[["Ofrendas del domingo","$6,480"],[["Diezmos","$4,100"],["Ofrendas","$2,380"],["Reporte para tesorería","Listo","ok"]]],
+"Restaurante":[["Ventas de hoy","$7,240"],[["Efectivo","$4,980"],["Tarjeta y transferencia","$2,260"],["Más vendido","Enchiladas"]]],
+"Taller o consultorio":[["Servicios de hoy","$5,200"],[["Cobrado","$4,400"],["Por cobrar","$800","wn"],["Servicios realizados","6"]]],
+"Escuela o academia":[["Colegiaturas del mes","$18,500"],[["Pagadas","37 de 42"],["Atrasadas","5","wn"],["Avisos enviados","5","ok"]]],
+"Familia o evento":[["Gastos del mes","$9,820"],[["Despensa","$3,400"],["Servicios","$1,950"],["Te quedan","$2,180","ok"]]]};
+const INV={"Restaurante":[["Tortillas","3 kg",15],["Frijol","8 kg",55],["Carne de res","12 kg",70],["Refrescos","40",80]],
+"Taller o consultorio":[["Aceite 5W-30","2",12],["Filtros de aceite","9",45],["Balatas","14",70],["Anticongelante","6",35]],
+"Iglesia":[["Folletos","20",18],["Biblias","35",60],["Vasos desechables","300",75],["Sillas en buen estado","80",90]],
+"Escuela o academia":[["Cuadernos","10",20],["Libros de inglés","28",55],["Uniformes talla 8","6",30],["Marcadores","40",80]],
+"Familia o evento":[["Arroz","1 kg",20],["Aceite","2 L",50],["Jabón","4",60],["Papel de baño","12",80]],
+"_":[["Leche","4",10],["Huevo","30",45],["Refresco 2 L","18",65],["Tortillas","12 kg",80]]};
+const CITA={"Taller o consultorio":["Afinación","Cambio de balatas","Revisión general"],"Iglesia":["Consejería","Ensayo de alabanza","Visita a familia"],"Restaurante":["Reservación, 6 personas","Pedido para evento","Reservación, 4 personas"],"Escuela o academia":["Junta con papás","Clase muestra","Inscripción"],"Familia o evento":["Prueba de pastel","Visita al salón","Ensayo"],"_":["Entrega a domicilio","Cita con proveedor","Pedido especial"]};
+const PPL=["Ana Martínez","Luis Rodríguez","Carmen Torres","José Hernández"];
+function pvHtml(n,q){const nm=NM[n]||'Tu negocio';let h=`<div class="hd"><b>${nm}</b><small>Hoy</small></div>`;
+ if(q==='Corte de caja automático'){const c=CORTE[n]||[["Ventas de hoy","$4,860"],[["Efectivo","$3,120"],["Tarjeta y transferencia","$1,740"],["Fiados pendientes","$350","wn"]]];h+=BG(c[0][0],c[0][1])+c[1].map((x,i)=>R(x[0],x[1],x[2],i+1)).join('')+BT('Corte listo')}
+ else if(q==='Control de inventario'){h+=(INV[n]||INV._).map((x,i)=>BR(x[0]+(x[2]<25?' · por agotarse':''),x[1],x[2],i)).join('')+BT('Pedir al proveedor','Ver todo')}
+ else if(q==='Registro de personas'){const L=n==='Iglesia'?'Asistencia del domingo':n==='Escuela o academia'?'Alumnos inscritos':n==='Familia o evento'?'Invitados confirmados':'Clientes registrados',V=n==='Familia o evento'?'86 de 120':n==='Escuela o academia'?'42':n==='Iglesia'?'148':'64';
+  h+=BG(L,V)+PPL.map((p,i)=>R(p,i===1?'Nuevo':(n==='Familia o evento'?'Confirmó ✓':'Registrado ✓'),i===1?'wn':'ok',i+1)).join('')+BT('Agregar persona','Exportar')}
+ else if(q==='Agenda de citas en línea'){const sv=CITA[n]||CITA._;h=h.replace('<small>Hoy</small>','<small>Agenda de hoy</small>');h+=[["10:00",sv[0]],["12:30",sv[1]],["16:00",sv[2]]].map((x,i)=>R(`<b style="color:var(--gold);font-weight:600">${x[0]}</b> &nbsp;${x[1]}`,i===2?'Libre':PPL[i].split(' ')[0],i===2?'ok':'',i+1)).join('')+BT('Agendar cita','Recordatorio')}
+ else if(q==='Aparecer en Google'){h=`<div class="sr">Buscar: ${n==='Otro'?'tu giro':n.split(' ')[0].toLowerCase()} cerca de mí</div><div class="hd"><b>${nm}</b><small>A 1.2 km</small></div>`+R('Calificación','★ 4.8','',1)+R('Horario','Abierto ahora','ok',2)+R('Fotos y menú o servicios','Listos','',3)+BT('Cómo llegar','WhatsApp')}
+ else if(q==='Convertir mi Excel en un sistema'){h+=R('Antes','Un archivo que solo una persona entiende','wn',1)+`<div class="sr" style="margin-top:8px;animation:pvr .45s .3s both">Buscar registro...</div>`+R('Varios usuarios a la vez','Sí','ok',3)+R('Respaldo automático','Sí','ok',4)+R('Reportes con un botón','Sí','ok',5)+BT('Abrir sistema')}
+ else{h+=R('1. Me cuentas cómo lo haces hoy','','',1)+R('2. Te muestro un ejemplo como este','','',2)+R('3. Lo usas desde el primer día','','',3)+BT('Platicar mi idea')}
+ return h}
+const pv=$('pv'),pvgo=$('pvgo');let pvFrom=null;
+const pvClose=()=>{pv.hidden=true;document.body.style.overflow='';if(pvFrom)pvFrom.focus()};
+const pvOpen=a=>{pvFrom=a;if(a.dataset&&a.dataset.pv){sN.value=a.dataset.pv;sQ.value=a.dataset.q;try{if(sN.value in BI){show(BI[sN.value]);runBz()}}catch(_){}}upd();$('pvt').textContent=`${sQ.value} para ${NM[sN.value]||'tu negocio'}`;$('pvs').innerHTML=pvHtml(sN.value,sQ.value);pvgo.href=go.href;pv.hidden=false;document.body.style.overflow='hidden';try{pvgo.focus({preventScroll:true})}catch(_){}};
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.target.closest('#go,[data-pv]'):null;if(!a)return;e.preventDefault();e.stopPropagation();pvOpen(a)},true);
+$('pvx').onclick=pvClose;pv.onclick=e=>{if(e.target===pv)pvClose()};pvgo.addEventListener('click',()=>setTimeout(pvClose,300));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pv.hidden)pvClose()});
+}catch(e){}
+
+/* estrellas para la noche */
+let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;let stars='';for(let i=0;i<70;i++){stars+=`<circle cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*470).toFixed(0)}" r="${(.8+rnd()*1.6).toFixed(1)}" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`}$('stars').innerHTML=stars;
+TH.apply(TH.now());setInterval(()=>TH.apply(TH.now()),60000);
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const count=el=>{const n=+el.dataset.n,a=el.dataset.a,z=el.dataset.z;if(reduce||n<5){el.textContent=a+n+z;return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=a+Math.round(n*e)+z;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;const sib=[...el.parentNode.children].filter(c=>c.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),6)*80+'ms';el.classList.add('in');el.querySelectorAll('[data-n]').forEach(count);io.unobserve(el)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const ld=$('ld'),pc=ld.querySelector('.pc'),bi=ld.querySelector('.bar i');
+const done=()=>document.body.classList.add('ok');
+if(reduce){done()}else{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1100);const v=Math.round(100*(1-Math.pow(1-p,2)));pc.textContent=v+'%';bi.style.width=v+'%';if(p<1)requestAnimationFrame(f);else setTimeout(done,150)};requestAnimationFrame(f);ld.onclick=done}
+
+const st=document.createElement('style');st.textContent=reduce?'':`.fogA{animation:dr 26s ease-in-out infinite alternate}.fogB{animation:dr 34s ease-in-out infinite alternate-reverse}.fogC{animation:dr 22s ease-in-out infinite alternate}.wnd{animation:fl 5s ease-in-out infinite}.glow{animation:gl 6s ease-in-out infinite}@keyframes dr{to{transform:translateX(160px)}}@keyframes fl{50%{opacity:.86}}@keyframes gl{50%{opacity:calc(var(--li) * .3)}}`;document.head.appendChild(st);
+}</script>
+</body></html>
